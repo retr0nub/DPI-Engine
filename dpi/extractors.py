@@ -3,16 +3,11 @@ Payload-level extractors: pull a hostname out of a TLS ClientHello (SNI),
 an HTTP request (Host header), or a DNS query -- the three things that let
 us classify a flow before it's fully encrypted, or at all.
 
-Ported from src/sni_extractor.cpp. Every offset is bounds-checked against
-`length` before use, same discipline as the C++ version, since this is
+Every offset is bounds-checked against `length` before use, since this is
 parsing untrusted bytes off the wire.
 
-Note vs. the original: `QUICSNIExtractor` isn't ported. The C++ version had
-a pointer-underflow bug (`payload + i - 5` with `i` starting at 0) and its
-QUIC parsing was already flagged in its own comments as a simplified,
-unreliable heuristic. Proper QUIC SNI extraction needs to decrypt the
-Initial packet's CRYPTO frame (RFC 9001 Initial secrets) -- worth a real
-implementation later, not worth faking here.
+QUIC SNI extraction is not implemented: it needs to decrypt the Initial
+packet's CRYPTO frame (RFC 9001 Initial secrets).
 """
 from __future__ import annotations
 

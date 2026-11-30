@@ -1,8 +1,6 @@
 """
 Core data types shared across the DPI engine: the five-tuple that identifies
 a flow, the AppType classification enum, and the SNI -> AppType heuristic.
-
-
 """
 from __future__ import annotations
 
@@ -70,13 +68,12 @@ def _matches_at_boundary(haystack: str, needle: str) -> bool:
     """True if `needle` occurs in `haystack` starting at a label/word
     boundary (start of string, or preceded by a non-alphanumeric char).
 
-    This is a deliberate fix over the original C++ version, which did a
-    plain substring search. Some of its patterns are short enough to match
-    accidentally *inside* an unrelated word -- e.g. the Twitter pattern
+    A plain substring search would not be enough: some patterns are short
+    enough to match accidentally *inside* an unrelated word -- e.g. the Twitter pattern
     "x.com" (short for the x.com rebrand) is a literal substring of
     "netfli-X.COM-", i.e. "netflix.com", and "t.co" is a substring of
-    "microsof-T.CO-m", i.e. "microsoft.com". Both were silently
-    misclassified as Twitter/X in the original engine. Requiring a
+    "microsof-T.CO-m", i.e. "microsoft.com". Both would be
+    misclassified as Twitter/X. Requiring a
     boundary before the match keeps the intentional loose matches (e.g.
     "google" inside "googleapis.com") while rejecting mid-word collisions.
     """
@@ -106,7 +103,7 @@ def sni_to_app_type(sni: str) -> AppType:
 
 def parse_ipv4(ip: str) -> int:
     """Dotted-quad string -> 32-bit int, stored little-endian-first-octet
-    to match the C++ version's byte order (so formatting round-trips)."""
+    (format_ipv4 uses the same order, so formatting round-trips)."""
     return struct.unpack("<I", socket.inet_aton(ip))[0]
 
 
@@ -135,8 +132,7 @@ class FiveTuple(NamedTuple):
 @dataclass
 class FlowState:
     """Per-flow bookkeeping, kept in the worker process that owns this flow
-    (mirrors the per-FP-thread ConnectionTracker in the C++ version -- no
-    cross-worker locking needed since a flow always hashes to one worker)."""
+    (no cross-worker locking needed since a flow always hashes to one worker)."""
     tuple: Optional[FiveTuple] = None
     app_type: AppType = AppType.UNKNOWN
     sni: str = ""

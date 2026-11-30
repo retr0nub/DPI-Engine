@@ -1,4 +1,4 @@
-"""Text report formatting, in the spirit of the original boxed console output."""
+"""Text report formatting (boxed console output)."""
 from __future__ import annotations
 
 from .engine import EngineStats

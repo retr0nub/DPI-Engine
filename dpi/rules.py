@@ -1,9 +1,6 @@
 """
 Blocking rules: by source IP, by classified app, or by domain (substring
-match against the detected SNI/Host). Ported from the `Rules` class actually
-used by the engine in src/dpi_mt.cpp (the more elaborate RuleManager in
-rule_manager.cpp/.h existed in the C++ repo but wasn't wired into the
-multi-threaded engine -- dead code, not ported here).
+match against the detected SNI/Host), or by destination port.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DPI Engine (Python port) -- CLI entry point.
+DPI Engine -- CLI entry point.
 
 Usage:
     python3 main.py <input.pcap> <output.pcap> [options]
@@ -26,7 +26,7 @@ from dpi.report import render_report
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="DPI Engine (Python port)")
+    parser = argparse.ArgumentParser(description="DPI Engine")
     parser.add_argument("input", help="Input pcap file")
     parser.add_argument("output", help="Output pcap file (forwarded packets only)")
     parser.add_argument("--block-ip", action="append", default=[], metavar="IP")

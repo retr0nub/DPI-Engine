@@ -1,6 +1,6 @@
 """
 Minimal PCAP (libpcap classic format) reader/writer -- no external
-dependency, just `struct`. Ported from src/pcap_reader.cpp.
+dependency, just `struct`.
 """
 from __future__ import annotations
 

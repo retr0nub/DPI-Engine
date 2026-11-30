@@ -4,22 +4,12 @@ worker processes, each worker classifies + applies blocking rules against
 its own private flow table, and results stream back to the main process
 for writing + reporting.
 
-Architecture note (why this differs from the C++ version):
-The original C++ engine used two tiers of *threads* -- load balancers that
-hash-dispatch to fast-path threads, each fast-path owning its own
-lock-free ConnectionTracker. That two-tier split made sense there because
-OS threads are cheap and share memory, so adding a tier costs almost
-nothing.
-
+Architecture note:
 Python's GIL means threads don't get real parallelism for this CPU-bound
-parsing work, so this version uses `multiprocessing` instead -- but
-processes are much more expensive to spin up than threads, and they don't
-share memory. So the two tiers collapse into one: the main process itself
-plays the role of dispatcher (hashing each five-tuple straight to a worker
-process's queue), and each worker process plays the role the fast-path
-threads did -- owning its own flow table, no locking needed, same reason
-as before (a flow's five-tuple always hashes to the same worker, so no
-two workers ever touch the same flow).
+parsing work, so the engine uses `multiprocessing`. The main process acts as
+the dispatcher, hashing each five-tuple to a worker process's queue. Each
+worker owns its own flow table, so no locking is needed: a flow's five-tuple
+always hashes to the same worker, so no two workers ever touch the same flow.
 """
 from __future__ import annotations
 
@@ -81,7 +71,7 @@ class EngineStats:
 
 def _classify(job: PacketJob, flow: FlowState) -> None:
     """Try, in order: TLS SNI (port 443) -> HTTP Host (port 80) -> DNS
-    query name -> port-based fallback. Mirrors FastPath::classifyFlow."""
+    query name -> port-based fallback."""
     payload = job.data[job.payload_offset: job.payload_offset + job.payload_length]
 
     if job.tuple.dst_port == 443 and len(payload) > 5:
@@ -249,9 +239,8 @@ class DPIEngine:
         for w in workers:
             w.join()
 
-        # Written in original packet order -- the C++ version wrote in whatever
-        # order the async pipeline happened to finish in; sorting by id here
-        # gives a deterministic, chronologically-ordered output file instead.
+        # Workers finish out of order, so sort by packet id to write the output
+        # file in the same order as the input.
         forwarded_packets.sort(key=lambda t: t[0])
         with PcapWriter(output_path) as writer:
             for _id, ts_sec, ts_usec, data in forwarded_packets:

@@ -1,6 +1,5 @@
 """
-Ethernet / IPv4 / TCP / UDP header parsing. Ported from
-include/packet_parser.h + src/packet_parser.cpp.
+Ethernet / IPv4 / TCP / UDP header parsing.
 
 Deliberately hand-rolled with `struct` (no scapy/dpkt) so the byte-offset
 arithmetic stays explicit -- that's the whole point of a DPI project.
@@ -58,7 +57,7 @@ def _mac_str(raw: bytes) -> str:
 
 def parse_packet(data: bytes) -> Optional[ParsedPacket]:
     """Parse a raw Ethernet frame. Returns None if it's too short or not
-    an IPv4 frame we understand -- mirrors PacketParser::parse's early-outs."""
+    an IPv4 frame we understand."""
     if len(data) < ETH_HDR_LEN:
         return None
 
