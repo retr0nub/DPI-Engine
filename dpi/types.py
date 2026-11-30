@@ -2,7 +2,7 @@
 Core data types shared across the DPI engine: the five-tuple that identifies
 a flow, the AppType classification enum, and the SNI -> AppType heuristic.
 
-Ported from the original C++ (include/types.h, src/types.cpp).
+
 """
 from __future__ import annotations
 
