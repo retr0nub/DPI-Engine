@@ -6,7 +6,7 @@ Usage:
     python3 main.py <input.pcap> <output.pcap> [options]
 
 Options:
-    --block-ip IP           Block a source IP (repeatable)
+    --block-ip IP           Block all traffic to and from an IP (repeatable)
     --block-app APP         Block an application by name, e.g. YouTube (repeatable)
     --block-domain DOMAIN   Block by substring match against detected SNI/Host (repeatable)
     --block-port PORT       Block a destination port (repeatable)
@@ -22,6 +22,7 @@ import multiprocessing as mp
 import sys
 
 from dpi.engine import DPIEngine
+from dpi.pcap import PcapFormatError
 from dpi.report import render_report
 
 
@@ -35,6 +36,11 @@ def main() -> int:
     parser.add_argument("--block-port", action="append", type=int, default=[], metavar="PORT")
     parser.add_argument("--workers", type=int, default=4, help="Number of worker processes")
     args = parser.parse_args()
+
+    # Windows uses a non-Unicode encoding when output is redirected, which
+    # can't print the box characters.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
     print()
     print("╔══════════════════════════════════════════════════════════════╗")
@@ -53,11 +59,13 @@ def main() -> int:
 
     try:
         stats = engine.process(args.input, args.output)
-    except FileNotFoundError as e:
+    except (FileNotFoundError, PcapFormatError, RuntimeError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
 
-    print(render_report(stats, args.workers))
+    print(render_report(stats, engine.num_workers))
+    if stats.warning:
+        print(f"\nWarning: {stats.warning}", file=sys.stderr)
     print(f"\nOutput written to: {args.output}")
     return 0
 

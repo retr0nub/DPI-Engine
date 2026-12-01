@@ -47,6 +47,17 @@ def is_tls_client_hello(payload: bytes) -> bool:
     return payload[5] == HANDSHAKE_CLIENT_HELLO
 
 
+def is_partial_tls_record(payload: bytes) -> bool:
+    """True if this looks like a TLS handshake record whose end hasn't arrived yet."""
+    if not payload or payload[0] != CONTENT_TYPE_HANDSHAKE:
+        return False
+    if len(payload) > 1 and payload[1] != 0x03:
+        return False
+    if len(payload) < 5:
+        return True
+    return len(payload) < 5 + _u16(payload, 3)
+
+
 def extract_sni(payload: bytes) -> Optional[str]:
     """Walk a TLS ClientHello: version, random, session ID, cipher suites,
     compression methods, then the extensions list looking for SNI (0x0000)."""

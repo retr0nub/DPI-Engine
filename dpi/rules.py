@@ -1,5 +1,5 @@
 """
-Blocking rules: by source IP, by classified app, or by domain (substring
+Blocking rules: by IP (either end of the flow), by classified app, or by domain (substring
 match against the detected SNI/Host), or by destination port.
 """
 from __future__ import annotations
@@ -34,9 +34,9 @@ class Rules:
     def block_port(self, port: int) -> None:
         self.blocked_ports.add(port)
 
-    def is_blocked(self, src_ip: int, dst_port: int, app: AppType, sni: str) -> Optional[str]:
+    def is_blocked(self, src_ip: int, dst_ip: int, dst_port: int, app: AppType, sni: str) -> Optional[str]:
         """Returns a short reason string if blocked, else None."""
-        if src_ip in self.blocked_ips:
+        if src_ip in self.blocked_ips or dst_ip in self.blocked_ips:
             return "ip"
         if dst_port in self.blocked_ports:
             return "port"

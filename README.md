@@ -62,7 +62,7 @@ User Traffic (PCAP) → [DPI Engine] → Filtered Traffic (PCAP)
 - DNS query extraction
 - Application classification using traffic signatures
 - Filtering by:
-  - Source IP
+  - IP address (both directions)
   - Application
   - Domain
   - Destination port
@@ -191,7 +191,9 @@ Example:
        TCP
 ```
 
-The five-tuple is used as the flow key. Flow state can contain
+Both directions of a connection share one flow key: the smaller of the
+five-tuple and its reverse. A blocked request therefore blocks its reply too.
+Flow state can contain
 information such as:
 
 ```text
@@ -295,7 +297,7 @@ The engine supports multiple filtering criteria.
 
 | Rule        | Example        | Purpose                              |
 | ----------- | -------------- | ------------------------------------ |
-| IP          | `192.168.1.50` | Block traffic from a source IP       |
+| IP          | `192.168.1.50` | Block traffic to and from an IP      |
 | Application | `YouTube`      | Block classified application traffic |
 | Domain      | `facebook`     | Block matching detected hostnames    |
 | Port        | `443`          | Block traffic to a destination port  |
@@ -404,7 +406,7 @@ python3 main.py test_dpi.pcap out.pcap \
 
 ```text
 --block-ip IP
-    Block a source IP. Repeatable.
+    Block all traffic to and from an IP. Repeatable.
 
 --block-app APP
     Block an application by name. Repeatable.
@@ -595,6 +597,18 @@ facecraft.io
 
 A production-oriented implementation should use hostname-aware matching
 and domain boundaries.
+
+### Split ClientHello
+
+A ClientHello split across several TCP packets is reassembled, as long as the
+packets are in order. Packets seen before the hostname is known have already
+been forwarded.
+
+### Multiprocessing cost
+
+Copying packets between processes costs more than inspecting them. Batching
+reduces this, but one worker (which runs in the main process) can still be
+faster. Measure it with `python benchmarks/benchmark.py`.
 
 ### Memory usage
 

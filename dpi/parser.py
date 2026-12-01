@@ -114,5 +114,11 @@ def parse_packet(data: bytes) -> Optional[ParsedPacket]:
         return pkt  # ICMP or anything else -- not TCP/UDP, no five-tuple
 
     pkt.payload_offset = payload_offset
-    pkt.payload_length = max(0, len(data) - payload_offset)
+    # Use the IP total length so Ethernet padding isn't mistaken for payload.
+    # Some captures store 0 here (segmentation offload): then use the frame end.
+    ip_total_length = struct.unpack(">H", ip[2:4])[0]
+    end = len(data)
+    if ip_total_length > 0:
+        end = min(end, ETH_HDR_LEN + ip_total_length)
+    pkt.payload_length = max(0, end - payload_offset)
     return pkt

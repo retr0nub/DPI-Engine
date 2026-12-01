@@ -123,6 +123,17 @@ class FiveTuple(NamedTuple):
     def reverse(self) -> "FiveTuple":
         return FiveTuple(self.dst_ip, self.src_ip, self.dst_port, self.src_port, self.protocol)
 
+    def oriented(self) -> "FiveTuple":
+        """The tuple as seen from the client: a packet coming *from* a
+        well-known port (below 1024) is treated as a server reply and flipped."""
+        if self.src_port < 1024 <= self.dst_port:
+            return self.reverse()
+        return self
+
+    def flow_key(self) -> "FiveTuple":
+        """Same key for both directions of a connection."""
+        return min(self, self.reverse())
+
     def __str__(self) -> str:
         proto = "TCP" if self.protocol == 6 else "UDP" if self.protocol == 17 else "?"
         return (f"{format_ipv4(self.src_ip)}:{self.src_port} -> "
@@ -140,3 +151,4 @@ class FlowState:
     bytes: int = 0
     blocked: bool = False
     classified: bool = False
+    hello_buffer: bytes = b""  # start of a ClientHello split over several packets

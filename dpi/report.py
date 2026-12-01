@@ -19,6 +19,7 @@ def render_report(stats: EngineStats, num_workers: int) -> str:
     lines.append(_line(f"Total Bytes:     {stats.total_bytes}"))
     lines.append(_line(f"TCP Packets:     {stats.tcp_packets}"))
     lines.append(_line(f"UDP Packets:     {stats.udp_packets}"))
+    lines.append(_line(f"Other Packets:   {stats.other_packets}"))
     lines.append("╠" + "═" * (_WIDTH - 2) + "╣")
     lines.append(_line(f"Forwarded:       {stats.forwarded}"))
     lines.append(_line(f"Dropped:         {stats.dropped}"))
